@@ -62,9 +62,12 @@ Run each command with the virtual environment active and the database idle. Use 
 ```sh
 python tests/acceptance.py
 python tests/fanout.py
+OCEANFS_EXTRA_FILES=1024 python tests/acceptance.py
 ```
 
 The first test compares a 13-entry manifest including binary content, Unicode paths, an empty directory and a symlink. It moves the input away, checks kernel mounts, remounts at a second path, writes across a block boundary, truncates and extends a sparse file, and tests isolation on both sides of a fork. It drops and recreates a branch. All three timed forks must pass the manifest check. The second test measures 100 sequential snapshot operations on one open database connection. It also checks rollback after flushing objects and edits one branch while checking the other 99 roots.
+
+The optional third run adds 1,024 deterministic 4 KiB files across 16 directories. Set `OCEANFS_EXTRA_FILES` to an integer from 0 to 4096. Each additional file has a different payload. The test still checks every path and byte outside the timed interval. Compare the object and payload deltas within each run, since dropped branches leave unreachable objects.
 
 ### Observed on Linux x86_64 with OceanSeek 4.6.3.0
 

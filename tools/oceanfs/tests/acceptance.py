@@ -82,6 +82,15 @@ def fixture(source):
         "区域 甲/路口.txt": "双向通行\n".encode(), "obsolete.txt": b"old\n",
         "original.txt": b"original\n", "branch.txt": b"branch\n",
     }
+    # 可选扩展负载，避免用同一段内容重复填充掩盖存储或遍历问题。
+    extra = os.environ.get("OCEANFS_EXTRA_FILES", "0")
+    check(extra.isascii() and extra.isdigit() and len(extra) <= 4 and int(extra) <= 4096,
+          "OCEANFS_EXTRA_FILES 需为 0 到 4096 的整数")
+    for i in range(int(extra)):
+        folder = f"shard-{i // 64:02d}"
+        files[folder] = None
+        key = f"{folder}/record-{i:04d}.bin"
+        files[key] = hashlib.shake_256(key.encode()).digest(4096)
     source.mkdir()
     for name, data in files.items():
         if data is None:
